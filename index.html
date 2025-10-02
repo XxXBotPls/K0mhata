@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K0mhata</title>
+    <style>
+        /* Загрузка вашего собственного шрифта */
+        @font-face {
+            font-family: CustomFont;
+            src: url(RunttiSP-Bold.otf); /* Укажите путь к вашему шрифту */
+        }
+
+        /* Основные настройки */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: CustomFont, Arial, sans-serif; /* Использование своего шрифта */
+            background-color: #121212; /* Тёмный фон */
+            color: #fff; /* Белый цвет текста */
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Закрепленный заголовок сверху страницы */
+        .game-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background-color: #2d2d2d;
+            padding: 1rem;
+            text-align: center;
+            font-size: 2em;
+            letter-spacing: .1em;
+            color: #ffa500;
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { opacity: 1; }
+            to   { opacity: .8; }
+        }
+
+        /* Контент страницы под фиксированным заголовком */
+        main {
+            padding-top: calc(100% / 10 + 2rem); /* Высота шапки + отступ */
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Пустой контейнер */
+        .empty-container {
+            height: 50px; /* Можно задать произвольную высоту */
+            background-color: transparent;
+        }
+
+        /* Контейнер для истории шагов */
+        .event-list {
+            width: 100%;
+            max-width: 600px;
+            height: 100px; /* Ограничиваем высоту списка */
+            overflow-y: scroll; /* Скроллинг при большом количестве записей */
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.1);
+            color: #ffffff;
+            list-style-type: none;
+            margin-bottom: 10px;
+        }
+
+        /* Список событий */
+        .event-list li {
+            line-height: 1.5;
+            margin-bottom: 5px;
+        }
+
+        #game-container {
+            width: 200px; /* Максимальная ширина 200px */
+            height: 200px; /* Максимальная высота 200px */
+            position: relative; /* Установка относительного позиционирования родителя */
+            background-color: transparent; /* Прозрачность фона */
+            border: solid 1px white; /* Белая граница */
+            padding: 10px; /* Внутренние отступы для белого пространства */
+            display: grid;
+            place-items: center;
+        }
+
+        #ai-cube {
+            width: 10px;
+            height: 10px;
+            background-color: #007bff;
+            border-radius: 50%;
+            transition: transform 0.3s ease-in-out;
+            cursor: pointer;
+            position: absolute; /* Абсолютное позиционирование */
+        }
+
+        #ai-cube:hover {
+            transform: scale(1.2);
+        }
+
+        /* Адаптация дизайна под мобильные устройства */
+        @media screen and (max-width: 600px) {
+            body {
+                font-size: 14px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            #game-container {
+                width: 200px; /* Максимальная ширина 200px */
+                height: 200px; /* Максимальная высота 200px */
+            }
+
+            #ai-cube {
+                width: 8px;
+                height: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Шапка страницы -->
+    <header class="game-header">
+        <h1>K0mhata</h1>
+    </header>
+
+    <!-- Основной контент страницы -->
+    <main>
+        <!-- Пустой контейнер -->
+        <div class="empty-container"></div>
+
+        <!-- Контейнер для списка событий -->
+        <ul class="event-list"></ul>
+
+        <!-- Игровой контейнер -->
+        <div id="game-container">
+            <div id="ai-cube"></div>
+        </div>
+    </main>
+
+    <script>
+        // Получаем ссылку на элемент куба
+        const aiCube = document.getElementById('ai-cube');
+        const gameContainer = document.getElementById('game-container');
+        const eventList = document.querySelector('.event-list'); // Список событий
+
+        // Начальные координаты игрока
+        let currentPosition = {
+            x: 0,
+            y: 0
+        };
+
+        // Размер шага
+        const stepSize = 5;
+
+        // Размеры игрового поля
+        const fieldWidth = gameContainer.offsetWidth - 20; // Минус рамки и отступы
+        const fieldHeight = gameContainer.offsetHeight - 20; // Минус рамки и отступы
+
+        // Проверяем выход за границы поля
+        function isValidMove(x, y) {
+            return (
+                x >= 0 && x <= fieldWidth &&
+                y >= 0 && y <= fieldHeight
+            );
+        }
+
+        // Случайное направление движения
+        function getRandomDirection() {
+            const directions = ['up', 'down', 'left', 'right'];
+            return directions[Math.floor(Math.random() * directions.length)];
+        }
+
+        // Функция передвижения игрока
+        function movePlayer() {
+            const direction = getRandomDirection(); // Выбор случайного направления
+
+            switch(direction) {
+                case 'up':
+                    if(isValidMove(currentPosition.x, currentPosition.y - stepSize)) {
+                        currentPosition.y -= stepSize;
+                    }
+                    break;
+                case 'down':
+                    if(isValidMove(currentPosition.x, currentPosition.y + stepSize)) {
+                        currentPosition.y += stepSize;
+                    }
+                    break;
+                case 'left':
+                    if(isValidMove(currentPosition.x - stepSize, currentPosition.y)) {
+                        currentPosition.x -= stepSize;
+                    }
+                    break;
+                case 'right':
+                    if(isValidMove(currentPosition.x + stepSize, currentPosition.y)) {
+                        currentPosition.x += stepSize;
+                    }
+                    break;
+            }
+
+            // Добавляем запись в список событий
+            const newItem = document.createElement('li');
+            newItem.textContent = `Сделал шаг ${direction}`;
+            eventList.insertBefore(newItem, eventList.firstChild); // Новый пункт добавляется первым
+
+            // Обновление позиции куба
+            aiCube.style.left = `${currentPosition.x}px`;
+            aiCube.style.top = `${currentPosition.y}px`;
+        }
+
+        // Начинаем автоматическое передвижение игрока
+        setInterval(movePlayer, 1000);
+    </script>
+
+</body>
+</html>
